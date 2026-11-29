@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 
-def depth_first_search(graph: dict, start: str) -> set[str]:
+def depth_first_search(graph: dict[str, list[str]], start: str) -> set[str]:
     """Depth First Search on Graph
     :param graph: directed graph in dictionary format
     :param start: starting vertex as a string
@@ -17,17 +17,14 @@ def depth_first_search(graph: dict, start: str) -> set[str]:
     >>> all(x in output_G for x in list(depth_first_search(input_G, "G")))
     True
     """
-    explored, stack = set(start), [start]
-
+    explored: set[str] = {start}
+    stack: list[str] = [start]
     while stack:
-        v = stack.pop()
-        explored.add(v)
-        # Differences from BFS:
-        # 1) pop last element instead of first one
-        # 2) add adjacent elements to stack without exploring them
-        for adj in reversed(graph[v]):
-            if adj not in explored:
-                stack.append(adj)
+        current = stack.pop()
+        for neighbor in graph.get(current, []):
+            if neighbor not in explored:
+                explored.add(neighbor)
+                stack.append(neighbor)
     return explored
 
 

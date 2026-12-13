@@ -4,12 +4,13 @@
 
 from __future__ import annotations
 
-from queue import Queue
+from collections import deque
+from collections.abc import Hashable
 
 
-class Graph:
+class Graph[Vertex: Hashable]:
     def __init__(self) -> None:
-        self.vertices: dict[int, list[int]] = {}
+        self.vertices: dict[Vertex, list[Vertex]] = {}
 
     def print_graph(self) -> None:
         """
@@ -20,10 +21,10 @@ class Graph:
         >>> g.print_graph()
         0  :  1
         """
-        for i in self.vertices:
-            print(i, " : ", " -> ".join([str(j) for j in self.vertices[i]]))
+        for vertex, edges in self.vertices.items():
+            print(f"{vertex}  :  {' -> '.join(map(str, edges))}")
 
-    def add_edge(self, from_vertex: int, to_vertex: int) -> None:
+    def add_edge(self, from_vertex: Vertex, to_vertex: Vertex) -> None:
         """
         adding the edge between two vertices
         >>> g = Graph()
@@ -37,7 +38,7 @@ class Graph:
         else:
             self.vertices[from_vertex] = [to_vertex]
 
-    def bfs(self, start_vertex: int) -> set[int]:
+    def bfs(self, start_vertex: Vertex) -> set[Vertex]:
         """
         >>> g = Graph()
         >>> g.add_edge(0, 1)
@@ -50,24 +51,14 @@ class Graph:
         >>> sorted(g.bfs(2))
         [0, 1, 2, 3]
         """
-        # initialize set for storing already visited vertices
-        visited = set()
-
-        # create a first in first out queue to store all the vertices for BFS
-        queue: Queue = Queue()
-
-        # mark the source node as visited and enqueue it
-        visited.add(start_vertex)
-        queue.put(start_vertex)
-
-        while not queue.empty():
-            vertex = queue.get()
-
-            # loop through all adjacent vertex and enqueue it if not yet visited
-            for adjacent_vertex in self.vertices[vertex]:
-                if adjacent_vertex not in visited:
-                    queue.put(adjacent_vertex)
-                    visited.add(adjacent_vertex)
+        visited: set[Vertex] = {start_vertex}
+        queue: deque[Vertex] = deque([start_vertex])
+        while queue:
+            vertex = queue.popleft()
+            for adjacent in self.vertices.get(vertex, []):
+                if adjacent not in visited:
+                    visited.add(adjacent)
+                    queue.append(adjacent)
         return visited
 
 
@@ -76,7 +67,7 @@ if __name__ == "__main__":
 
     testmod(verbose=True)
 
-    g = Graph()
+    g: Graph[int] = Graph()
     g.add_edge(0, 1)
     g.add_edge(0, 2)
     g.add_edge(1, 2)
